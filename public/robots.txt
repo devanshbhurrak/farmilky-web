@@ -1,0 +1,21 @@
+User-agent: *
+Allow: /
+Allow: /products
+Allow: /why-farmilky
+Allow: /contact
+
+Disallow: /cart
+Disallow: /checkout
+Disallow: /order-confirmation
+Disallow: /my-orders
+Disallow: /subscriptions
+Disallow: /passbook
+Disallow: /invoices
+Disallow: /my-invoices
+Disallow: /complaints
+Disallow: /profile
+Disallow: /account
+Disallow: /login
+Disallow: /signup
+Disallow: /api/
+Disallow: /pay/

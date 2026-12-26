@@ -39,15 +39,15 @@ export function ProductFilters({ searchInput, onSearchChange, category, onCatego
         )}
       </div>
 
-      <div role="group" aria-label="Product categories" className="flex gap-2 overflow-x-auto pb-1">
+      <div role="group" aria-label="Product categories" className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
         <button
           type="button"
           aria-pressed={!category}
           onClick={() => onCategoryChange(undefined)}
           className={cn(
-            'inline-flex h-9 shrink-0 cursor-pointer items-center rounded-full border px-4 text-sm font-semibold transition-colors',
+            'inline-flex h-10 shrink-0 cursor-pointer items-center rounded-full border px-4 text-sm font-semibold transition-all duration-200',
             !category
-              ? 'border-[#2e5a38] bg-[#2e5a38] text-white'
+              ? 'border-[#2e5a38] bg-[#2e5a38] text-white shadow-sm'
               : 'border-[#e6dcce] bg-white text-[#4a554e] hover:border-[#2e5a38] hover:text-[#2e5a38]',
           )}
         >
@@ -62,9 +62,9 @@ export function ProductFilters({ searchInput, onSearchChange, category, onCatego
               aria-pressed={active}
               onClick={() => onCategoryChange(item.value)}
               className={cn(
-                'inline-flex h-9 shrink-0 cursor-pointer items-center rounded-full border px-4 text-sm font-semibold transition-colors',
+                'inline-flex h-10 shrink-0 cursor-pointer items-center rounded-full border px-4 text-sm font-semibold transition-all duration-200',
                 active
-                  ? 'border-[#2e5a38] bg-[#2e5a38] text-white'
+                  ? 'border-[#2e5a38] bg-[#2e5a38] text-white shadow-sm'
                   : 'border-[#e6dcce] bg-white text-[#4a554e] hover:border-[#2e5a38] hover:text-[#2e5a38]',
               )}
             >

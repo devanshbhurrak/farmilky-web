@@ -6,7 +6,7 @@ import { resolveApiBaseUrl, resolveTenantSlug } from '@/config/env';
 describe('Phase 1 smoke test', () => {
   it('renders the application shell', () => {
     render(<App />);
-    expect(screen.getByRole('heading', { name: /fresh milk & dairy delivered simply/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /fresh dairy, made simple/i })).toBeInTheDocument();
   });
 
   it('resolves API base URL safely in dev and prod', () => {

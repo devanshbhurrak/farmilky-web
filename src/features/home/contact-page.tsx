@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { Mail, MapPin, Phone } from 'lucide-react';
+import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -8,11 +8,18 @@ import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { brandConfig } from '@/config/brand';
+import { usePageSeo } from '@/lib/seo';
 import { ApiError } from '@/lib/api-client';
 import { typedZodResolver } from '@/lib/resolver';
 import { contactApi, contactFormSchema, type ContactFormValues } from './contact-api';
 
 export function ContactPage() {
+  usePageSeo({
+    title: 'Contact Farmilky — Support & Delivery Inquiries',
+    description:
+      'Reach Farmilky by phone, WhatsApp, email, or our online contact form for questions about fresh dairy products, delivery schedules, or subscriptions.',
+    path: '/contact',
+  });
   const [formError, setFormError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
@@ -60,12 +67,32 @@ export function ContactPage() {
               <p className="text-sm text-[#4a554e]">{brandConfig.morningHours}</p>
               <p className="text-sm text-[#4a554e]">{brandConfig.eveningHours}</p>
 
-              {(brandConfig.supportPhone || brandConfig.supportEmail || brandConfig.supportAddress) && (
+              {(brandConfig.supportPhone || brandConfig.supportWhatsapp || brandConfig.supportEmail || brandConfig.supportAddress) && (
                 <div className="space-y-2.5 border-t border-[#e6dcce] pt-4 text-sm text-[#4a554e]">
                   {brandConfig.supportPhone && (
-                    <a href={`tel:${brandConfig.supportPhone}`} className="flex items-center gap-2 hover:text-[#2e5a38]">
+                    <a
+                      href={`tel:${(() => {
+                        const digits = brandConfig.supportPhone.replace(/\D/g, '');
+                        return digits.length === 10 ? `+91${digits}` : `+${digits}`;
+                      })()}`}
+                      className="flex items-center gap-2 hover:text-[#2e5a38]"
+                    >
                       <Phone className="h-4 w-4 text-[#2e5a38]" aria-hidden="true" />
                       {brandConfig.supportPhone}
+                    </a>
+                  )}
+                  {brandConfig.supportWhatsapp && (
+                    <a
+                      href={`https://wa.me/${(() => {
+                        const digits = brandConfig.supportWhatsapp.replace(/\D/g, '');
+                        return digits.length === 10 ? `91${digits}` : digits;
+                      })()}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 hover:text-[#2e5a38]"
+                    >
+                      <MessageCircle className="h-4 w-4 text-[#2e5a38]" aria-hidden="true" />
+                      WhatsApp: {brandConfig.supportWhatsapp}
                     </a>
                   )}
                   {brandConfig.supportEmail && (
@@ -75,10 +102,15 @@ export function ContactPage() {
                     </a>
                   )}
                   {brandConfig.supportAddress && (
-                    <p className="flex items-start gap-2">
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(brandConfig.supportAddress)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-start gap-2 hover:text-[#2e5a38]"
+                    >
                       <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#2e5a38]" aria-hidden="true" />
                       <span>{brandConfig.supportAddress}</span>
-                    </p>
+                    </a>
                   )}
                 </div>
               )}

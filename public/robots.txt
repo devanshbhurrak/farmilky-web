@@ -19,3 +19,5 @@ Disallow: /login
 Disallow: /signup
 Disallow: /api/
 Disallow: /pay/
+
+Sitemap: https://farmilky.in/sitemap.xml

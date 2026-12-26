@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Pagination } from '@/components/data/pagination';
 import { useAuth } from '@/features/auth/auth-context';
+import { usePageSeo } from '@/lib/seo';
 import type { ProductCategory } from '@/types';
 import { PRODUCT_CATEGORIES } from './product-api';
 import { ProductFilters } from './product-filters';
@@ -17,6 +18,15 @@ export function ProductListPage() {
 
   const rawCategory = searchParams.get('category') ?? '';
   const category = VALID_CATEGORIES.has(rawCategory) ? (rawCategory as ProductCategory) : undefined;
+  const categoryLabel = category ? PRODUCT_CATEGORIES.find((c) => c.value === category)?.label : undefined;
+
+  usePageSeo({
+    title: categoryLabel ? `${categoryLabel} — Shop Fresh Dairy` : 'Shop Fresh Milk & Dairy Products',
+    description: categoryLabel
+      ? `Browse fresh ${categoryLabel.toLowerCase()} products from Farmilky with transparent pricing and doorstep delivery.`
+      : 'Browse fresh milk, ghee, paneer, curd, and everyday dairy essentials from Farmilky.',
+    path: '/products',
+  });
   const querySearch = searchParams.get('q') ?? '';
   const parsedPage = Number(searchParams.get('page') ?? '1');
   const page = Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
@@ -67,12 +77,21 @@ export function ProductListPage() {
 
   return (
     <section className="app-container py-10 sm:py-12">
-      <div className="mb-8 space-y-2">
-        <p className="text-xs font-bold uppercase tracking-widest text-[#9a4200]">Our Store</p>
-        <h1 className="font-display text-3xl font-bold text-[#2e5a38] sm:text-4xl">Fresh Dairy Products</h1>
-        <p className="max-w-2xl text-sm text-[#5f6b63] sm:text-base">
-          Browse currently available milk and dairy products from our catalogue.
-        </p>
+      <div className="mb-8 space-y-3 rounded-[2rem] border border-[#dce4d7] bg-gradient-to-br from-[#edf2ea] to-[#e2ebe0] px-6 py-9 shadow-[0_6px_24px_rgba(46,90,56,0.06)] sm:px-10 sm:py-12">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#9a4200]">Our Store</p>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-2">
+            <h1 className="font-display text-3xl font-bold text-[#183b29] sm:text-4xl">Fresh Dairy Products</h1>
+            <p className="max-w-2xl text-sm text-[#4a554e] sm:text-base">
+              Browse currently available milk and dairy products from our catalogue.
+            </p>
+          </div>
+          {data?.meta?.total != null && (
+            <span className="rounded-full border border-[#2e5a38]/15 bg-white/80 px-4 py-1.5 text-xs font-semibold text-[#2e5a38] backdrop-blur-sm">
+              {data.meta.total} {data.meta.total === 1 ? 'product' : 'products'} available
+            </span>
+          )}
+        </div>
         {isAuthenticated && (
           <p className="text-xs font-medium text-[#2e5a38]">
             Any customer-specific pricing on your account is applied automatically in cart and subscriptions.

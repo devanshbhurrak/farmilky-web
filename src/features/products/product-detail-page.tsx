@@ -15,10 +15,12 @@ import { MAX_CART_QUANTITY } from '@/features/cart/cart-api';
 import { useAddToCart } from '@/features/cart/cart-hooks';
 import { ApiError } from '@/lib/api-client';
 import { getImageUrl, PRODUCT_PLACEHOLDER } from '@/lib/media';
+import { DEFAULT_OG_IMAGE, SITE_URL, usePageSeo } from '@/lib/seo';
 import { cn, titleCase } from '@/lib/utils';
 import type { ProductVariant } from '@/types';
 import { isProductUuid } from './product-api';
 import { useProduct } from './product-hooks';
+import { formatProductUnit } from './product-pricing';
 
 export function ProductDetailPage() {
   const { productId } = useParams();
@@ -31,6 +33,90 @@ export function ProductDetailPage() {
   const [quantity, setQuantity] = useState(1);
   const [imgFailed, setImgFailed] = useState(false);
   const addToCart = useAddToCart();
+
+  const seoVariants: ProductVariant[] = product && Array.isArray(product.variants) ? product.variants : [];
+  const seoVariant =
+    seoVariants.find((v) => v.id === selectedVariantId) ?? seoVariants.find((v) => v.isDefault) ?? seoVariants[0];
+  const seoBasePrice = product ? (seoVariant ? Number(seoVariant.price) : Number(product.basePrice ?? 0)) : 0;
+  const seoDiscounted =
+    seoVariant?.discountedPrice != null ? Number(seoVariant.discountedPrice) : null;
+  const seoPrice =
+    seoDiscounted !== null && Number.isFinite(seoDiscounted) && seoDiscounted < seoBasePrice
+      ? seoDiscounted
+      : seoBasePrice;
+  const seoAvailable = Boolean(
+    product && product.isAvailable === true && (seoVariant ? seoVariant.isAvailable !== false : true),
+  );
+  const seoRawImage = product?.imageUrl ? getImageUrl(product.imageUrl) : '';
+  const seoImage = seoRawImage.startsWith('http')
+    ? seoRawImage
+    : seoRawImage
+      ? `${SITE_URL}${seoRawImage.startsWith('/') ? seoRawImage : `/${seoRawImage}`}`
+      : DEFAULT_OG_IMAGE;
+  const seoDescription = product?.description?.trim()
+    ? product.description.trim().slice(0, 155)
+    : product
+      ? `Order fresh ${product.name} online from Farmilky.`
+      : 'Browse fresh milk and dairy products from Farmilky.';
+  const isMissingProduct = !validId || (isError && error instanceof ApiError && error.status === 404);
+
+  usePageSeo({
+    title: product
+      ? product.name
+      : isMissingProduct
+        ? 'Product Not Found'
+        : 'Product Details',
+    description: seoDescription,
+    path: product ? `/products/${product.id}` : undefined,
+    noindex: isMissingProduct || isError,
+    image: product ? seoImage : DEFAULT_OG_IMAGE,
+    type: product ? 'product' : 'website',
+    jsonLd: product
+      ? [
+          {
+            '@context': 'https://schema.org',
+            '@type': 'Product',
+            name: product.name,
+            description: seoDescription,
+            image: seoImage,
+            category: titleCase(product.category),
+            offers: {
+              '@type': 'Offer',
+              url: `${SITE_URL}/products/${product.id}`,
+              priceCurrency: 'INR',
+              price: Number.isFinite(seoPrice) ? seoPrice : 0,
+              availability: seoAvailable
+                ? 'https://schema.org/InStock'
+                : 'https://schema.org/OutOfStock',
+            },
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              {
+                '@type': 'ListItem',
+                position: 1,
+                name: 'Home',
+                item: `${SITE_URL}/`,
+              },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: 'Products',
+                item: `${SITE_URL}/products`,
+              },
+              {
+                '@type': 'ListItem',
+                position: 3,
+                name: product.name,
+                item: `${SITE_URL}/products/${product.id}`,
+              },
+            ],
+          },
+        ]
+      : undefined,
+  });
 
   if (!validId) {
     return (
@@ -133,14 +219,14 @@ export function ProductDetailPage() {
       </Link>
 
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
-        <div className="relative overflow-hidden rounded-3xl border border-[#e6dcce] bg-white">
+        <div className="relative overflow-hidden rounded-3xl border border-[#e6dcce] bg-white shadow-[0_8px_28px_rgba(46,90,56,0.06)]">
           <img
             src={imageSrc}
             alt={product.name}
             loading="eager"
             fetchPriority="high"
             onError={() => setImgFailed(true)}
-            className="aspect-[4/3] h-full w-full object-cover"
+            className="aspect-[4/3] h-full w-full object-cover transition-transform duration-500 hover:scale-[1.02]"
           />
           {!available && (
             <div className="absolute inset-0 flex items-center justify-center bg-[#1c241e]/55">
@@ -171,7 +257,7 @@ export function ProductDetailPage() {
             <PriceDisplay
               price={hasDiscount ? discountedPrice : basePrice}
               originalPrice={hasDiscount ? basePrice : null}
-              unit={activeVariant?.label || product.unit || undefined}
+              unit={formatProductUnit(product, activeVariant)}
               size="lg"
             />
             {stockCount !== undefined && (

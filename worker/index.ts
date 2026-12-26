@@ -22,9 +22,30 @@ export default {
     if (
       url.pathname === '/api' ||
       url.pathname.startsWith('/api/') ||
-      url.pathname === '/pay/upi'
+      url.pathname === '/pay/upi' ||
+      url.pathname.startsWith('/pay/')
     ) {
-      return env.BACKEND.fetch(request);
+      try {
+        return await env.BACKEND.fetch(request);
+      } catch {
+        const isApi = url.pathname === '/api' || url.pathname.startsWith('/api/');
+        return new Response(
+          isApi
+            ? JSON.stringify({
+                success: false,
+                message: 'Service temporarily unavailable. Please try again shortly.',
+              })
+            : 'Service temporarily unavailable. Please try again shortly.',
+          {
+            status: 502,
+            headers: {
+              'Content-Type': isApi ? 'application/json; charset=utf-8' : 'text/plain; charset=utf-8',
+              'Cache-Control': 'no-store',
+              'X-Content-Type-Options': 'nosniff',
+            },
+          },
+        );
+      }
     }
 
     return env.ASSETS.fetch(request);

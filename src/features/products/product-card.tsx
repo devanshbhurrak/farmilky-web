@@ -46,23 +46,28 @@ export function ProductCard({ product }: ProductCardProps) {
   }
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#e6dcce] bg-white shadow-[0_2px_12px_rgba(46,90,56,0.06)] transition-shadow duration-200 hover:shadow-[0_12px_32px_rgba(46,90,56,0.12)]">
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#e6dcce] bg-white shadow-[0_2px_12px_rgba(46,90,56,0.05)] transition-all duration-200 hover:-translate-y-1 hover:border-[#cbbba5] hover:shadow-[0_14px_34px_rgba(46,90,56,0.12)]">
       <Link to={`/products/${product.id}`} className="relative block aspect-[4/3] overflow-hidden bg-[#f1eae0]">
         <img
           src={imageSrc}
           alt={product.name}
           loading="lazy"
           onError={() => setImgFailed(true)}
-          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
         />
+        {pricing.originalPrice != null && pricing.originalPrice > pricing.price && (
+          <span className="absolute left-3 top-3 rounded-full bg-[#b85000] px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
+            Save {Math.round(((pricing.originalPrice - pricing.price) / pricing.originalPrice) * 100)}%
+          </span>
+        )}
         {!available && (
-          <div className="absolute inset-0 flex items-center justify-center bg-[#1c241e]/55">
+          <div className="absolute inset-0 flex items-center justify-center bg-[#1c241e]/55 backdrop-blur-[1px]">
             <StatusBadge status="unavailable" label="Currently Unavailable" />
           </div>
         )}
       </Link>
 
-      <div className="flex flex-1 flex-col gap-2 p-4">
+      <div className="flex flex-1 flex-col gap-2.5 p-5">
         <div className="flex items-center justify-between gap-2">
           <Badge variant="primary">{titleCase(product.category)}</Badge>
           {Array.isArray(product.variants) && product.variants.length > 1 && (
@@ -71,16 +76,16 @@ export function ProductCard({ product }: ProductCardProps) {
         </div>
 
         <h3 className="font-display text-lg font-semibold leading-snug text-[#1c241e]">
-          <Link to={`/products/${product.id}`} className="hover:text-[#2e5a38]">
+          <Link to={`/products/${product.id}`} className="transition-colors hover:text-[#2e5a38]">
             {product.name}
           </Link>
         </h3>
 
         {product.description && (
-          <p className="line-clamp-2 text-sm text-[#5f6b63]">{product.description}</p>
+          <p className="line-clamp-2 text-sm leading-relaxed text-[#5f6b63]">{product.description}</p>
         )}
 
-        <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-[#f1eae0] pt-3.5">
           <PriceDisplay
             price={pricing.price}
             originalPrice={pricing.originalPrice}
@@ -92,6 +97,7 @@ export function ProductCard({ product }: ProductCardProps) {
             variant={available ? 'primary' : 'outline'}
             disabled={!available}
             isLoading={addToCart.isPending}
+            className="shrink-0"
             onClick={() => void handleAddToCart()}
           >
             {available ? 'Add' : 'Unavailable'}

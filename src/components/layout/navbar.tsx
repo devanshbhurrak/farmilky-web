@@ -20,6 +20,7 @@ export function Navbar({ links = DEFAULT_NAV_LINKS, activePath, cartCount, class
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const { user, isAuthenticated, logout } = useAuth();
+  const visibleLinks = links.filter((link) => !link.requiresAuth || isAuthenticated);
   const liveCartCount = useCartCount();
   const effectiveCartCount = cartCount ?? liveCartCount;
   const navigate = useNavigate();
@@ -42,28 +43,28 @@ export function Navbar({ links = DEFAULT_NAV_LINKS, activePath, cartCount, class
     <>
       <header
         className={cn(
-          'sticky top-0 z-40 border-b border-[#e6dcce] bg-[#f8f4ee]/95 backdrop-blur-md',
+          'sticky top-0 z-40 border-b border-[#e6dcce]/80 bg-[#fdfbf8]/95 shadow-[0_4px_20px_rgba(28,36,30,0.03)] backdrop-blur-md',
           className,
         )}
       >
-        <div className="app-container flex h-16 items-center justify-between gap-4">
-          <Link to="/" className="inline-flex shrink-0 items-center gap-2.5 text-[#2e5a38]">
-            <img src="/logo.svg" alt="" aria-hidden="true" className="h-8 w-8" />
-            <span className="font-display text-xl font-bold tracking-tight">{brandConfig.name}</span>
+        <div className="app-container flex h-16 items-center justify-between gap-2 sm:h-18 sm:gap-4">
+          <Link to="/" className="inline-flex min-w-0 shrink-0 items-center gap-2 text-[#2e5a38] sm:gap-2.5">
+            <img src="/logo.svg" alt="" aria-hidden="true" className="h-7 w-7 sm:h-8 sm:w-8" />
+            <span className="font-display truncate text-lg font-bold tracking-tight sm:text-xl">{brandConfig.name}</span>
           </Link>
 
-          <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
-            {links.map((link) => {
-              const isActive = currentPath === link.href;
+          <nav aria-label="Primary" className="hidden items-center gap-1 rounded-2xl border border-[#e6dcce]/70 bg-white/60 p-1 md:flex">
+            {visibleLinks.map((link) => {
+              const isActive = currentPath === link.href || (link.href !== '/' && currentPath.startsWith(`${link.href}/`));
               return (
                 <Link
                   key={link.href}
                   to={link.href}
                   aria-current={isActive ? 'page' : undefined}
                   className={cn(
-                    'rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors',
+                    'rounded-xl px-3.5 py-1.5 text-sm font-semibold transition-all duration-200',
                     isActive
-                      ? 'bg-[#ebf2ec] text-[#2e5a38]'
+                      ? 'bg-[#2e5a38] text-white shadow-sm'
                       : 'text-[#4a554e] hover:bg-[#f1eae0] hover:text-[#1c241e]',
                   )}
                 >
@@ -143,7 +144,7 @@ export function Navbar({ links = DEFAULT_NAV_LINKS, activePath, cartCount, class
       <MobileDrawer
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
-        links={links}
+        links={visibleLinks}
         activePath={currentPath}
         user={user}
         isLoggingOut={isLoggingOut}

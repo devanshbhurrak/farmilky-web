@@ -1,4 +1,16 @@
-import type { Product } from '@/types';
+import type { Product, ProductVariant } from '@/types';
+
+export function formatProductUnit(product: Product, variant?: ProductVariant): string | undefined {
+  if (variant?.sizeValue != null && variant.sizeUnit) {
+    return `${variant.sizeValue} ${variant.sizeUnit}`.trim();
+  }
+  if (variant?.sizeUnit) return variant.sizeUnit.trim();
+  if (product.unit) return product.unit.trim();
+  if (variant?.label && variant.label.trim().toLowerCase() !== product.name.trim().toLowerCase()) {
+    return variant.label.trim();
+  }
+  return undefined;
+}
 
 export function getDisplayPricing(product: Product) {
   const variants = Array.isArray(product.variants) ? product.variants : [];
@@ -10,7 +22,7 @@ export function getDisplayPricing(product: Product) {
     return {
       price: hasDiscount ? discounted : base,
       originalPrice: hasDiscount ? base : null,
-      unit: defaultVariant.label || defaultVariant.sizeUnit || product.unit || undefined,
+      unit: formatProductUnit(product, defaultVariant),
     };
   }
   return {

@@ -46,7 +46,7 @@ export function MobileDrawer({
 
           <nav aria-label="Mobile" className="flex flex-col gap-1">
             {links.map((link) => {
-              const isActive = activePath === link.href;
+              const isActive = activePath === link.href || (link.href !== '/' && activePath?.startsWith(`${link.href}/`));
               return (
                 <Link
                   key={link.href}

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
 import { brandConfig } from '@/config/brand';
+import { usePageSeo } from '@/lib/seo';
 import { cn } from '@/lib/utils';
 
 const FAQS = [
@@ -24,35 +25,47 @@ const FAQS = [
 ];
 
 export function WhyFarmilkyPage() {
+  usePageSeo({
+    title: 'Why Farmilky — Simple Daily Dairy Delivery',
+    description:
+      'Learn how Farmilky makes daily milk and dairy delivery simple with flexible morning and evening slots, easy pauses, and clear monthly billing.',
+    path: '/why-farmilky',
+  });
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
     <div className="app-container space-y-16 py-12 sm:py-16">
-      <section className="grid items-center gap-10 lg:grid-cols-2">
+      <section className="grid items-center gap-10 overflow-hidden rounded-[2rem] border border-[#dce4d7] bg-gradient-to-br from-[#edf2ea] to-[#e2ebe0] p-7 shadow-[0_10px_32px_rgba(46,90,56,0.06)] sm:p-10 lg:grid-cols-2 lg:p-12">
         <div className="space-y-4">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#9a4200]">About {brandConfig.name}</p>
-          <h1 className="font-display text-3xl font-bold text-[#2e5a38] sm:text-4xl">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#9a4200]">About {brandConfig.name}</p>
+          <h1 className="font-display text-3xl font-bold leading-tight text-[#183b29] sm:text-4xl lg:text-5xl">
             Simple, dependable dairy for your home
           </h1>
-          <p className="text-base leading-relaxed text-[#4a554e]">
+          <p className="text-base leading-relaxed text-[#415447]">
             {brandConfig.name} helps households browse available dairy products, stay informed about every delivery, and
             keep billing transparent from one mobile-friendly website.
           </p>
-          <div className="pt-2">
+          <div className="flex flex-wrap gap-3 pt-2">
             <Link
               to="/products"
-              className="inline-flex h-11 items-center rounded-xl bg-[#2e5a38] px-5 text-sm font-semibold text-white hover:bg-[#23472b]"
+              className="inline-flex h-11 items-center rounded-xl bg-[#2e5a38] px-6 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#23472b]"
             >
               Browse Products
             </Link>
+            <Link
+              to="/contact"
+              className="inline-flex h-11 items-center rounded-xl border border-[#2e5a38]/25 bg-white/80 px-6 text-sm font-semibold text-[#2e5a38] transition-colors hover:bg-white"
+            >
+              Contact Support
+            </Link>
           </div>
         </div>
-        <div className="overflow-hidden rounded-3xl border border-[#e6dcce] bg-white">
+        <div className="overflow-hidden rounded-3xl border border-white/60 bg-white shadow-md">
           <img
             src="/images/milk.jpg"
             alt="Fresh dairy milk"
             loading="lazy"
-            className="aspect-[4/3] h-full w-full object-cover"
+            className="aspect-[4/3] h-full w-full object-cover transition-transform duration-500 hover:scale-[1.03]"
           />
         </div>
       </section>
